@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YenKaraoke — License Admin</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    #login-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    .login-card h1 { font-size: 22px; margin-bottom: 8px; }
+    .login-card p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+    .btn-google {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 12px 16px;
+      background: #fff;
+      color: #1f2937;
+      font-weight: 600;
+      font-size: 14px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn-google:hover { opacity: 0.92; }
+    .btn-google svg { width: 18px; height: 18px; }
+
+    #login-error {
+      display: none;
+      margin-top: 16px;
+      padding: 10px 12px;
+      background: var(--red-bg);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    #app-screen { display: none; max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    header h1 { font-size: 22px; display: flex; align-items: center; gap: 10px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .admin-email { font-size: 13px; color: var(--muted); }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--border); }
+    .btn-danger { background: var(--red-bg); color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    #config-warning {
+      display: none;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 28px; font-weight: 700; margin-top: 6px; }
+    .stat-card.green .stat-value { color: var(--green); }
+    .stat-card.red .stat-value { color: var(--red); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .toolbar-left { display: flex; flex-wrap: wrap; gap: 10px; flex: 1; }
+    input[type="text"], input[type="date"], select, textarea {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    #search-input { min-width: 240px; flex: 1; max-width: 380px; }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.35);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .device-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--green-bg); color: #4ade80; }
+    .badge-red { background: var(--red-bg); color: #f87171; }
+
+    .actions-cell { display: flex; gap: 6px; white-space: nowrap; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      width: 100%;
+      max-width: 440px;
+    }
+    .modal h3 { margin-bottom: 16px; font-size: 17px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; }
+    .expiry-row { display: flex; gap: 8px; align-items: center; }
+    .expiry-row input { flex: 1; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    .empty-state { text-align: center; padding: 36px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <div id="login-screen">
+    <div class="login-card">
+      <h1>🎤 YenKaraoke Admin</h1>
+      <p>Masuk dengan akun Google Admin untuk mengelola lisensi PC client.</p>
+      <button class="btn-google" onclick="signInWithGoogle()">
+        <svg viewBox="0 0 24 24">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        Sign in with Google
+      </button>
+      <div id="login-error"></div>
+    </div>
+  </div>
+
+  <div id="app-screen">
+    <header>
+      <h1>🎤 YenKaraoke License Admin</h1>
+      <div class="header-actions">
+        <span class="admin-email" id="admin-email"></span>
+        <button class="btn-secondary" onclick="loadLicenses()">↻ Refresh</button>
+        <button class="btn-primary" onclick="openAddModal()">+ Tambah Device</button>
+        <button class="btn-danger" onclick="signOut()">Logout</button>
+      </div>
+    </header>
+
+    <div id="config-warning">
+      ⚠️ <strong>firebaseConfig</strong> belum diisi. Edit <code>Admin/index.html</code> dan masukkan config project Firebase baru Anda.
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Devices</div>
+        <div class="stat-value" id="stat-total">0</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Subscribed</div>
+        <div class="stat-value" id="stat-subscribed">0</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Sub_expired</div>
+        <div class="stat-value" id="stat-expired">0</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input type="text" id="search-input" placeholder="Cari Device Name, Device ID, atau Notes..." oninput="renderTable()" />
+        <select id="filter-status" onchange="renderTable()">
+          <option value="all">Semua Status</option>
+          <option value="subscribed">✅ Subscribed</option>
+          <option value="expired">❌ Sub_expired</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Device Name</th>
+            <th>Device ID</th>
+            <th>Status</th>
+            <th>Sisa Hari</th>
+            <th>Expiry Date</th>
+            <th>Last Seen</th>
+            <th>Notes</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <tr><td colspan="8" class="empty-state">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-backdrop" id="edit-modal">
+    <div class="modal">
+      <h3>✏️ Edit Device</h3>
+      <input type="hidden" id="edit-deviceId" />
+      <div class="form-group">
+        <label>Device Name (Outlet_ComputerName)</label>
+        <input type="text" id="edit-deviceName" placeholder="e.g. Alexa_ROOM01" />
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="edit-status">
+          <option value="Subscribed">✅ Subscribed</option>
+          <option value="Sub_expired">❌ Sub_expired (Blokir YouTube)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Expiry Date</label>
+        <div class="expiry-row">
+          <input type="date" id="edit-expiryDate" />
+          <button type="button" class="btn-secondary btn-sm" onclick="addDaysToInput('edit-expiryDate', 30)">+30 Hari</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="edit-notes" rows="2" placeholder="Catatan opsional..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('edit-modal')">Batal</button>
+        <button class="btn-primary" onclick="saveEdit()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Modal -->
+  <div class="modal-backdrop" id="add-modal">
+    <div class="modal">
+      <h3>➕ Tambah Device Manual</h3>
+      <div class="form-group">
+        <label>Device ID</label>
+        <input type="text" id="add-deviceId" placeholder="e.g. YK-1A2B3C4D5E6F7A8B" />
+      </div>
+      <div class="form-group">
+        <label>Device Name (Outlet_ComputerName)</label>
+        <input type="text" id="add-deviceName" placeholder="e.g. Alexa_ROOM01" />
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="add-status">
+          <option value="Subscribed">✅ Subscribed</option>
+          <option value="Sub_expired">❌ Sub_expired</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Expiry Date</label>
+        <div class="expiry-row">
+          <input type="date" id="add-expiryDate" />
+          <button type="button" class="btn-secondary btn-sm" onclick="addDaysToInput('add-expiryDate', 30)">+30 Hari</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="add-notes" rows="2" placeholder="VB6 Karaoke"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('add-modal')">Batal</button>
+        <button class="btn-primary" onclick="saveAdd()">Tambah</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut as fbSignOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, deleteDoc, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey:            "AIzaSyAnItTfTrTPNxTwvIaU0Vr4VLb0qvQmIJ8",
+      authDomain:        "karaoke-license-3ad29.firebaseapp.com",
+      projectId:         "karaoke-license-3ad29",
+      storageBucket:     "karaoke-license-3ad29.firebasestorage.app",
+      messagingSenderId: "609807458585",
+      appId:             "1:609807458585:web:cd60b4eb2e709f6599e588"
+    };
+    const AUTHORIZED_ADMIN_EMAILS = ["yendry.mikael@gmail.com"];
+    const AUTHORIZED_ADMIN_UIDS   = ["5il2nYEfgwb6rknh7UBEfjYllDH3"];
+
+    if (firebaseConfig.projectId.includes("YOUR_NEW_FIREBASE")) {
+      document.getElementById("config-warning").style.display = "block";
+    }
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    let allDevices = [];
+
+    function isAuthorizedAdmin(user) {
+      if (!user) return false;
+      const email = (user.email || "").toLowerCase();
+      return AUTHORIZED_ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email)
+          || AUTHORIZED_ADMIN_UIDS.includes(user.uid);
+    }
+
+    window.signInWithGoogle = async () => {
+      const errEl = document.getElementById("login-error");
+      errEl.style.display = "none";
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (e) {
+        errEl.textContent = e.message || "Gagal login.";
+        errEl.style.display = "block";
+      }
+    };
+
+    window.signOut = async () => {
+      await fbSignOut(auth);
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      const loginEl = document.getElementById("login-screen");
+      const appEl = document.getElementById("app-screen");
+      const errEl = document.getElementById("login-error");
+
+      if (user && isAuthorizedAdmin(user)) {
+        loginEl.style.display = "none";
+        appEl.style.display = "block";
+        document.getElementById("admin-email").textContent = user.email || user.uid;
+        await loadLicenses();
+      } else {
+        if (user) {
+          errEl.textContent = `Akses ditolak untuk ${user.email || user.uid}.`;
+          errEl.style.display = "block";
+          await fbSignOut(auth);
+        }
+        loginEl.style.display = "flex";
+        appEl.style.display = "none";
+      }
+    });
+
+    window.loadLicenses = async () => {
+      const tbody = document.getElementById("table-body");
+      tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Memuat data...</td></tr>`;
+      try {
+        const snap = await getDocs(collection(db, "licenses"));
+        allDevices = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        allDevices.sort((a, b) => {
+          const tA = a.lastSeen?.toDate ? a.lastSeen.toDate().getTime() : 0;
+          const tB = b.lastSeen?.toDate ? b.lastSeen.toDate().getTime() : 0;
+          return tB - tA;
+        });
+        updateStats();
+        renderTable();
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Gagal memuat: ${escHtml(e.message)}</td></tr>`;
+      }
+    };
+
+    function isDeviceActive(u) {
+      const statusStr = String(u.status || "").toLowerCase();
+      if (statusStr === "sub_expired" || statusStr === "expired") return false;
+      if (!u.subscribed) return false;
+      const exp = u.expiryDate?.toDate ? u.expiryDate.toDate() : null;
+      if (exp && exp.getTime() <= Date.now()) return false;
+      return true;
+    }
+
+    function updateStats() {
+      const total = allDevices.length;
+      const active = allDevices.filter(isDeviceActive).length;
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-subscribed").textContent = active;
+      document.getElementById("stat-expired").textContent = total - active;
+    }
+
+    window.renderTable = () => {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const filter = document.getElementById("filter-status").value;
+      const tbody = document.getElementById("table-body");
+
+      const filtered = allDevices.filter(u => {
+        const active = isDeviceActive(u);
+        if (filter === "subscribed" && !active) return false;
+        if (filter === "expired" && active) return false;
+
+        if (!q) return true;
+        const name = String(u.alias || u.friendName || "").toLowerCase();
+        const id = String(u.deviceId || u.id || "").toLowerCase();
+        const notes = String(u.notes || "").toLowerCase();
+        return name.includes(q) || id.includes(q) || notes.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Tidak ada data device.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(u => {
+        const devId = u.deviceId || u.id;
+        const devName = u.alias || u.friendName || devId;
+        const active = isDeviceActive(u);
+        const expDate = u.expiryDate?.toDate ? u.expiryDate.toDate() : null;
+        const lastSeen = u.lastSeen?.toDate ? u.lastSeen.toDate() : null;
+
+        let daysLeft = "-";
+        if (expDate) {
+          const diffDays = Math.ceil((expDate.getTime() - Date.now()) / 86400000);
+          daysLeft = diffDays > 0 ? `${diffDays} hari` : "0 hari";
+        }
+
+        const badge = active
+          ? `<span class="badge badge-green">✅ Subscribed</span>`
+          : `<span class="badge badge-red">❌ Sub_expired</span>`;
+
+        return `
+          <tr>
+            <td><strong>${escHtml(devName)}</strong></td>
+            <td><span class="device-id">${escHtml(devId)}</span></td>
+            <td>${badge}</td>
+            <td>${daysLeft}</td>
+            <td>${expDate ? formatDateShort(expDate) : "-"}</td>
+            <td>${lastSeen ? formatDateTimeShort(lastSeen) : "-"}</td>
+            <td>${escHtml(u.notes || "")}</td>
+            <td class="actions-cell">
+              <button class="btn-secondary btn-sm" onclick="openEditModal('${escAttr(devId)}')">Edit</button>
+              <button class="btn-danger btn-sm" onclick="deleteDevice('${escAttr(devId)}', '${escAttr(devName)}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    };
+
+    window.openEditModal = (devId) => {
+      const u = allDevices.find(x => (x.deviceId || x.id) === devId);
+      if (!u) return;
+
+      document.getElementById("edit-deviceId").value = devId;
+      document.getElementById("edit-deviceName").value = u.alias || u.friendName || "";
+      document.getElementById("edit-status").value = isDeviceActive(u) ? "Subscribed" : "Sub_expired";
+
+      const expDate = u.expiryDate?.toDate ? u.expiryDate.toDate() : null;
+      document.getElementById("edit-expiryDate").value = expDate ? toInputDate(expDate) : "";
+      document.getElementById("edit-notes").value = u.notes || "";
+      document.getElementById("edit-modal").classList.add("open");
+    };
+
+    window.saveEdit = async () => {
+      const devId = document.getElementById("edit-deviceId").value;
+      const devName = document.getElementById("edit-deviceName").value.trim();
+      const status = document.getElementById("edit-status").value;
+      const expStr = document.getElementById("edit-expiryDate").value;
+      const notes = document.getElementById("edit-notes").value.trim();
+
+      const subscribed = (status === "Subscribed");
+      const expiryDate = expStr ? Timestamp.fromDate(new Date(expStr + "T23:59:59")) : null;
+
+      await updateDoc(doc(db, "licenses", devId), {
+        alias: devName,
+        friendName: devName,
+        status,
+        subscribed,
+        expiryDate,
+        notes
+      });
+
+      closeModal("edit-modal");
+      await loadLicenses();
+    };
+
+    window.openAddModal = () => {
+      document.getElementById("add-deviceId").value = "";
+      document.getElementById("add-deviceName").value = "";
+      document.getElementById("add-status").value = "Subscribed";
+      const d = new Date();
+      d.setDate(d.getDate() + 30);
+      document.getElementById("add-expiryDate").value = toInputDate(d);
+      document.getElementById("add-notes").value = "VB6 Karaoke";
+      document.getElementById("add-modal").classList.add("open");
+    };
+
+    window.saveAdd = async () => {
+      const devId = document.getElementById("add-deviceId").value.trim();
+      const devName = document.getElementById("add-deviceName").value.trim();
+      const status = document.getElementById("add-status").value;
+      const expStr = document.getElementById("add-expiryDate").value;
+      const notes = document.getElementById("add-notes").value.trim();
+
+      if (!devId) {
+        alert("Device ID wajib diisi.");
+        return;
+      }
+
+      const subscribed = (status === "Subscribed");
+      const expiryDate = expStr ? Timestamp.fromDate(new Date(expStr + "T23:59:59")) : null;
+
+      await setDoc(doc(db, "licenses", devId), {
+        deviceId: devId,
+        alias: devName || devId,
+        friendName: devName || devId,
+        status,
+        subscribed,
+        expiryDate,
+        lastSeen: Timestamp.now(),
+        notes
+      });
+
+      closeModal("add-modal");
+      await loadLicenses();
+    };
+
+    window.deleteDevice = async (devId, devName) => {
+      if (!confirm(`Hapus device "${devName}" (${devId})?`)) return;
+      await deleteDoc(doc(db, "licenses", devId));
+      await loadLicenses();
+    };
+
+    window.addDaysToInput = (inputId, days) => {
+      const el = document.getElementById(inputId);
+      const base = el.value ? new Date(el.value + "T00:00:00") : new Date();
+      if (base.getTime() < Date.now()) base.setTime(Date.now());
+      base.setDate(base.getDate() + days);
+      el.value = toInputDate(base);
+    };
+
+    window.closeModal = (id) => {
+      document.getElementById(id).classList.remove("open");
+    };
+
+    function toInputDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDateShort(d) {
+      return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function formatDateTimeShort(d) {
+      return d.toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function escHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function escAttr(s) {
+      return String(s).replace(/'/g, "\\'");
+    }
+  </script>
+</body>
+</html>
