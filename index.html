@@ -389,6 +389,19 @@
     <div class="modal">
       <h3>⬆️ Auto-Update .exe</h3>
       <div class="form-group">
+        <label>Target Config (Outlet / Nama EXE)</label>
+        <div class="expiry-row">
+          <select id="ver-target-select" onchange="onVersionTargetSelect()">
+            <option value="version">version (Default Semua Outlet)</option>
+          </select>
+          <button type="button" class="btn-secondary btn-sm" onclick="loadVersionDoc()">Muat</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Atau ketik Target ID baru (contoh: version_Alexa / version_HOKKY)</label>
+        <input type="text" id="ver-docId" value="version" placeholder="version" />
+      </div>
+      <div class="form-group">
         <label>Latest Version (contoh: 8.0.2)</label>
         <input type="text" id="ver-latest" placeholder="8.0.2" />
       </div>
@@ -681,8 +694,34 @@
     };
 
     window.openVersionModal = async () => {
+      const sel = document.getElementById("ver-target-select");
+      sel.innerHTML = `<option value="version">version (Default Semua Outlet)</option>`;
       try {
-        const snap = await getDoc(doc(db, "app_config", "version"));
+        const snap = await getDocs(collection(db, "app_config"));
+        snap.docs.forEach(d => {
+          if (d.id !== "version" && d.id.startsWith("version_")) {
+            const opt = document.createElement("option");
+            opt.value = d.id;
+            opt.textContent = d.id;
+            sel.appendChild(opt);
+          }
+        });
+      } catch (e) {}
+
+      document.getElementById("ver-docId").value = "version";
+      await loadVersionDoc();
+      document.getElementById("version-modal").classList.add("open");
+    };
+
+    window.onVersionTargetSelect = async () => {
+      document.getElementById("ver-docId").value = document.getElementById("ver-target-select").value;
+      await loadVersionDoc();
+    };
+
+    window.loadVersionDoc = async () => {
+      const docId = document.getElementById("ver-docId").value.trim() || "version";
+      try {
+        const snap = await getDoc(doc(db, "app_config", docId));
         const data = snap.exists() ? snap.data() : {};
         document.getElementById("ver-latest").value = data.latestVersion || "";
         document.getElementById("ver-min").value = data.minVersion || "";
@@ -692,15 +731,15 @@
         document.getElementById("ver-min").value = "";
         document.getElementById("ver-url").value = "";
       }
-      document.getElementById("version-modal").classList.add("open");
     };
 
     window.saveVersion = async () => {
+      const docId = document.getElementById("ver-docId").value.trim() || "version";
       const latestVersion = document.getElementById("ver-latest").value.trim();
       const minVersion = document.getElementById("ver-min").value.trim();
       const downloadUrl = document.getElementById("ver-url").value.trim();
 
-      await setDoc(doc(db, "app_config", "version"), {
+      await setDoc(doc(db, "app_config", docId), {
         latestVersion,
         minVersion,
         downloadUrl,
@@ -708,7 +747,7 @@
       }, { merge: true });
 
       closeModal("version-modal");
-      alert("Konfigurasi versi berhasil disimpan.");
+      alert(`Konfigurasi "${docId}" berhasil disimpan.`);
     };
 
     function toInputDate(d) {
