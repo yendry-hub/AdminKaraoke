@@ -190,6 +190,7 @@
     }
     .badge-green { background: var(--green-bg); color: #4ade80; }
     .badge-red { background: var(--red-bg); color: #f87171; }
+    .badge-amber { background: rgba(245, 158, 11, 0.14); color: #fcd34d; }
 
     .actions-cell { display: flex; gap: 6px; white-space: nowrap; }
 
@@ -289,6 +290,7 @@
             <th>Device Name</th>
             <th>Device ID</th>
             <th>Status</th>
+            <th>Session / IP</th>
             <th>Sisa Hari</th>
             <th>Expiry Date</th>
             <th>Last Seen</th>
@@ -297,7 +299,7 @@
           </tr>
         </thead>
         <tbody id="table-body">
-          <tr><td colspan="8" class="empty-state">Memuat data...</td></tr>
+          <tr><td colspan="9" class="empty-state">Memuat data...</td></tr>
         </tbody>
       </table>
     </div>
@@ -317,6 +319,13 @@
         <select id="edit-status">
           <option value="Subscribed">✅ Subscribed</option>
           <option value="Sub_expired">❌ Sub_expired (Blokir YouTube)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Session Status</label>
+        <select id="edit-isRunning">
+          <option value="false">⚪ Offline (Reset Session)</option>
+          <option value="true">🟢 Running</option>
         </select>
       </div>
       <div class="form-group">
@@ -497,7 +506,7 @@
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Tidak ada data device.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="empty-state">Tidak ada data device.</td></tr>`;
         return;
       }
 
@@ -518,11 +527,21 @@
           ? `<span class="badge badge-green">✅ Subscribed</span>`
           : `<span class="badge badge-red">❌ Sub_expired</span>`;
 
+        const isStaleSession = u.isRunning && lastSeen && ((Date.now() - lastSeen.getTime()) >= 12 * 60 * 60 * 1000);
+        let sessionBadge = `<span style="color:var(--muted);font-size:12px;">⚪ Offline</span>`;
+        if (u.isRunning) {
+          sessionBadge = isStaleSession
+            ? `<span class="badge badge-amber">🟡 Idle (&gt;12j)</span>`
+            : `<span class="badge badge-green">🟢 Running</span>`;
+        }
+        const ipLine = u.lastIp ? `<div class="device-id" style="margin-top:3px;">${escHtml(u.lastIp)}</div>` : "";
+
         return `
           <tr>
             <td><strong>${escHtml(devName)}</strong></td>
             <td><span class="device-id">${escHtml(devId)}</span></td>
             <td>${badge}</td>
+            <td>${sessionBadge}${ipLine}</td>
             <td>${daysLeft}</td>
             <td>${expDate ? formatDateShort(expDate) : "-"}</td>
             <td>${lastSeen ? formatDateTimeShort(lastSeen) : "-"}</td>
@@ -543,6 +562,7 @@
       document.getElementById("edit-deviceId").value = devId;
       document.getElementById("edit-deviceName").value = u.alias || u.friendName || "";
       document.getElementById("edit-status").value = isDeviceActive(u) ? "Subscribed" : "Sub_expired";
+      document.getElementById("edit-isRunning").value = u.isRunning ? "true" : "false";
 
       const expDate = u.expiryDate?.toDate ? u.expiryDate.toDate() : null;
       document.getElementById("edit-expiryDate").value = expDate ? toInputDate(expDate) : "";
@@ -554,6 +574,7 @@
       const devId = document.getElementById("edit-deviceId").value;
       const devName = document.getElementById("edit-deviceName").value.trim();
       const status = document.getElementById("edit-status").value;
+      const isRunning = document.getElementById("edit-isRunning").value === "true";
       const expStr = document.getElementById("edit-expiryDate").value;
       const notes = document.getElementById("edit-notes").value.trim();
 
@@ -565,6 +586,7 @@
         friendName: devName,
         status,
         subscribed,
+        isRunning,
         expiryDate,
         notes
       });
@@ -605,6 +627,8 @@
         friendName: devName || devId,
         status,
         subscribed,
+        isRunning: false,
+        lastIp: "",
         expiryDate,
         lastSeen: Timestamp.now(),
         notes
