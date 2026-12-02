@@ -248,6 +248,7 @@
       <div class="header-actions">
         <span class="admin-email" id="admin-email"></span>
         <button class="btn-secondary" onclick="loadLicenses()">↻ Refresh</button>
+        <button class="btn-secondary" onclick="openVersionModal()">⬆️ App Version</button>
         <button class="btn-primary" onclick="openAddModal()">+ Tambah Device</button>
         <button class="btn-danger" onclick="signOut()">Logout</button>
       </div>
@@ -383,10 +384,33 @@
     </div>
   </div>
 
+  <!-- App Version Modal -->
+  <div class="modal-backdrop" id="version-modal">
+    <div class="modal">
+      <h3>⬆️ Auto-Update .exe</h3>
+      <div class="form-group">
+        <label>Latest Version (contoh: 8.0.2)</label>
+        <input type="text" id="ver-latest" placeholder="8.0.2" />
+      </div>
+      <div class="form-group">
+        <label>Min Version Wajib (opsional, contoh: 8.0.1)</label>
+        <input type="text" id="ver-min" placeholder="8.0.1" />
+      </div>
+      <div class="form-group">
+        <label>Direct Download URL (.exe)</label>
+        <input type="text" id="ver-url" placeholder="https://github.com/.../releases/download/v8.0.2/YenKaraoke.exe" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('version-modal')">Batal</button>
+        <button class="btn-primary" onclick="saveVersion()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut as fbSignOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, deleteDoc, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, getDoc, doc, setDoc, updateDoc, deleteDoc, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey:            "AIzaSyAnItTfTrTPNxTwvIaU0Vr4VLb0qvQmIJ8",
@@ -654,6 +678,37 @@
 
     window.closeModal = (id) => {
       document.getElementById(id).classList.remove("open");
+    };
+
+    window.openVersionModal = async () => {
+      try {
+        const snap = await getDoc(doc(db, "app_config", "version"));
+        const data = snap.exists() ? snap.data() : {};
+        document.getElementById("ver-latest").value = data.latestVersion || "";
+        document.getElementById("ver-min").value = data.minVersion || "";
+        document.getElementById("ver-url").value = data.downloadUrl || "";
+      } catch (e) {
+        document.getElementById("ver-latest").value = "";
+        document.getElementById("ver-min").value = "";
+        document.getElementById("ver-url").value = "";
+      }
+      document.getElementById("version-modal").classList.add("open");
+    };
+
+    window.saveVersion = async () => {
+      const latestVersion = document.getElementById("ver-latest").value.trim();
+      const minVersion = document.getElementById("ver-min").value.trim();
+      const downloadUrl = document.getElementById("ver-url").value.trim();
+
+      await setDoc(doc(db, "app_config", "version"), {
+        latestVersion,
+        minVersion,
+        downloadUrl,
+        updatedAt: Timestamp.now()
+      }, { merge: true });
+
+      closeModal("version-modal");
+      alert("Konfigurasi versi berhasil disimpan.");
     };
 
     function toInputDate(d) {
