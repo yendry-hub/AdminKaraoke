@@ -657,6 +657,10 @@
 
         const verStr = u.appVersion ? `v${escHtml(u.appVersion)}` : "-";
 
+        const subBtn = active
+          ? `<button class="btn-danger btn-sm" onclick="toggleSubscription('${escAttr(devId)}', '${escAttr(devName)}', false)">Unsubscribe</button>`
+          : `<button class="btn-primary btn-sm" onclick="toggleSubscription('${escAttr(devId)}', '${escAttr(devName)}', true)">+30 Hari</button>`;
+
         return `
           <tr>
             <td><strong>${escHtml(devName)}</strong></td>
@@ -669,12 +673,33 @@
             <td>${lastSeen ? formatDateTimeShort(lastSeen) : "-"}</td>
             <td>${escHtml(u.notes || "")}</td>
             <td class="actions-cell">
+              ${subBtn}
               <button class="btn-secondary btn-sm" onclick="openEditModal('${escAttr(devId)}')">Edit</button>
               <button class="btn-danger btn-sm" onclick="deleteDevice('${escAttr(devId)}', '${escAttr(devName)}')">Hapus</button>
             </td>
           </tr>
         `;
       }).join("");
+    };
+
+    window.toggleSubscription = async (devId, devName, setActive) => {
+      if (setActive) {
+        if (!confirm(`Aktifkan "${devName}" selama 30 hari ke depan?`)) return;
+        const d = new Date();
+        d.setDate(d.getDate() + 30);
+        await updateDoc(doc(db, "licenses", devId), {
+          status: "Subscribed",
+          subscribed: true,
+          expiryDate: Timestamp.fromDate(d)
+        });
+      } else {
+        if (!confirm(`Unsubscribe & blokir YouTube untuk "${devName}"?`)) return;
+        await updateDoc(doc(db, "licenses", devId), {
+          status: "Sub_expired",
+          subscribed: false
+        });
+      }
+      await loadLicenses();
     };
 
     window.openEditModal = (devId) => {
