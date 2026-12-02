@@ -221,6 +221,37 @@
     .expiry-row input { flex: 1; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
     .empty-state { text-align: center; padding: 36px; color: var(--muted); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface); }
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--accent);
+      border-color: var(--border);
+    }
+    .url-cell {
+      max-width: 300px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .url-cell a { color: var(--accent); text-decoration: none; }
+    .url-cell a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -258,6 +289,12 @@
       ⚠️ <strong>firebaseConfig</strong> belum diisi. Edit <code>Admin/index.html</code> dan masukkan config project Firebase baru Anda.
     </div>
 
+    <div class="tabs">
+      <button class="tab-btn active" id="btn-tab-licenses" onclick="switchTab('licenses')">📋 Licenses</button>
+      <button class="tab-btn" id="btn-tab-updates" onclick="switchTab('updates')">⬆️ App Updates</button>
+    </div>
+
+    <div id="tab-licenses">
     <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-label">Total Devices</div>
@@ -303,6 +340,37 @@
           <tr><td colspan="9" class="empty-state">Memuat data...</td></tr>
         </tbody>
       </table>
+    </div>
+    </div>
+
+    <div id="tab-updates" style="display:none;">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="text" id="search-updates" placeholder="Cari Target ID, Versi, atau URL..." oninput="renderUpdatesTable()" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-secondary" onclick="loadUpdates()">↻ Refresh</button>
+          <button class="btn-primary" onclick="openVersionModal()">+ Tambah / Edit Update</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Target ID</th>
+              <th>Latest Version</th>
+              <th>Min Version</th>
+              <th>Download URL</th>
+              <th>Updated At</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="updates-table-body">
+            <tr><td colspan="6" class="empty-state">Memuat data update...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -446,6 +514,18 @@
     const provider = new GoogleAuthProvider();
 
     let allDevices = [];
+    let allUpdates = [];
+
+    window.switchTab = (tab) => {
+      const isLic = (tab === "licenses");
+      document.getElementById("tab-licenses").style.display = isLic ? "block" : "none";
+      document.getElementById("tab-updates").style.display = isLic ? "none" : "block";
+      document.getElementById("btn-tab-licenses").classList.toggle("active", isLic);
+      document.getElementById("btn-tab-updates").classList.toggle("active", !isLic);
+      if (!isLic && allUpdates.length === 0) {
+        loadUpdates();
+      }
+    };
 
     function isAuthorizedAdmin(user) {
       if (!user) return false;
@@ -479,6 +559,7 @@
         appEl.style.display = "block";
         document.getElementById("admin-email").textContent = user.email || user.uid;
         await loadLicenses();
+        await loadUpdates();
       } else {
         if (user) {
           errEl.textContent = `Akses ditolak untuk ${user.email || user.uid}.`;
@@ -747,7 +828,78 @@
       }, { merge: true });
 
       closeModal("version-modal");
+      await loadUpdates();
       alert(`Konfigurasi "${docId}" berhasil disimpan.`);
+    };
+
+    window.loadUpdates = async () => {
+      const tbody = document.getElementById("updates-table-body");
+      tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Memuat data update...</td></tr>`;
+      try {
+        const snap = await getDocs(collection(db, "app_config"));
+        allUpdates = snap.docs
+          .filter(d => d.id === "version" || d.id.startsWith("version_"))
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => a.id.localeCompare(b.id));
+        renderUpdatesTable();
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Gagal memuat: ${escHtml(e.message)}</td></tr>`;
+      }
+    };
+
+    window.renderUpdatesTable = () => {
+      const q = (document.getElementById("search-updates").value || "").trim().toLowerCase();
+      const tbody = document.getElementById("updates-table-body");
+
+      const filtered = allUpdates.filter(u => {
+        if (!q) return true;
+        return String(u.id).toLowerCase().includes(q)
+            || String(u.latestVersion || "").toLowerCase().includes(q)
+            || String(u.downloadUrl || "").toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Belum ada konfigurasi update.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(u => {
+        const updatedAt = u.updatedAt?.toDate ? formatDateTimeShort(u.updatedAt.toDate()) : "-";
+        const url = u.downloadUrl || "";
+        const urlHtml = url
+          ? `<a href="${escHtml(url)}" target="_blank" rel="noopener">${escHtml(url)}</a>`
+          : "-";
+
+        return `
+          <tr>
+            <td><strong>${escHtml(u.id)}</strong></td>
+            <td><span class="badge badge-green">${escHtml(u.latestVersion || "-")}</span></td>
+            <td>${escHtml(u.minVersion || "-")}</td>
+            <td class="url-cell" title="${escHtml(url)}">${urlHtml}</td>
+            <td>${updatedAt}</td>
+            <td class="actions-cell">
+              <button class="btn-secondary btn-sm" onclick="editVersionDoc('${escAttr(u.id)}')">Edit</button>
+              <button class="btn-danger btn-sm" onclick="deleteVersionDoc('${escAttr(u.id)}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    };
+
+    window.editVersionDoc = async (docId) => {
+      await openVersionModal();
+      document.getElementById("ver-docId").value = docId;
+      const sel = document.getElementById("ver-target-select");
+      if ([...sel.options].some(o => o.value === docId)) {
+        sel.value = docId;
+      }
+      await loadVersionDoc();
+    };
+
+    window.deleteVersionDoc = async (docId) => {
+      if (!confirm(`Hapus konfigurasi update "${docId}"?`)) return;
+      await deleteDoc(doc(db, "app_config", docId));
+      await loadUpdates();
     };
 
     function toInputDate(d) {
