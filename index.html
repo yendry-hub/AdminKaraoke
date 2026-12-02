@@ -327,6 +327,7 @@
           <tr>
             <th>Device Name</th>
             <th>Device ID</th>
+            <th>Version</th>
             <th>Status</th>
             <th>Session / IP</th>
             <th>Sisa Hari</th>
@@ -337,7 +338,7 @@
           </tr>
         </thead>
         <tbody id="table-body">
-          <tr><td colspan="9" class="empty-state">Memuat data...</td></tr>
+          <tr><td colspan="10" class="empty-state">Memuat data...</td></tr>
         </tbody>
       </table>
     </div>
@@ -624,7 +625,7 @@
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="empty-state">Tidak ada data device.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="empty-state">Tidak ada data device.</td></tr>`;
         return;
       }
 
@@ -654,10 +655,13 @@
         }
         const ipLine = u.lastIp ? `<div class="device-id" style="margin-top:3px;">${escHtml(u.lastIp)}</div>` : "";
 
+        const verStr = u.appVersion ? `v${escHtml(u.appVersion)}` : "-";
+
         return `
           <tr>
             <td><strong>${escHtml(devName)}</strong></td>
             <td><span class="device-id">${escHtml(devId)}</span></td>
+            <td><span class="device-id">${verStr}</span></td>
             <td>${badge}</td>
             <td>${sessionBadge}${ipLine}</td>
             <td>${daysLeft}</td>
@@ -818,7 +822,13 @@
       const docId = document.getElementById("ver-docId").value.trim() || "version";
       const latestVersion = document.getElementById("ver-latest").value.trim();
       const minVersion = document.getElementById("ver-min").value.trim();
-      const downloadUrl = document.getElementById("ver-url").value.trim();
+      let downloadUrl = document.getElementById("ver-url").value.trim();
+
+      if (downloadUrl.startsWith("https://github.com/") && downloadUrl.includes("/blob/")) {
+        downloadUrl = downloadUrl
+          .replace("https://github.com/", "https://raw.githubusercontent.com/")
+          .replace("/blob/", "/");
+      }
 
       await setDoc(doc(db, "app_config", docId), {
         latestVersion,
