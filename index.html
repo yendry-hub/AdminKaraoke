@@ -17,6 +17,8 @@
       --green-bg: rgba(34, 197, 94, 0.14);
       --red: #ef4444;
       --red-bg: rgba(239, 68, 68, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -77,7 +79,7 @@
       font-size: 13px;
     }
 
-    #app-screen { display: none; max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; }
+    #app-screen { display: none; max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; }
 
     header {
       display: flex;
@@ -88,7 +90,7 @@
       margin-bottom: 24px;
     }
     header h1 { font-size: 22px; display: flex; align-items: center; gap: 10px; }
-    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .admin-email { font-size: 13px; color: var(--muted); }
 
     button {
@@ -103,6 +105,8 @@
     }
     .btn-primary { background: var(--accent); color: #0f172a; }
     .btn-primary:hover { opacity: 0.9; }
+    .btn-success { background: var(--green-bg); color: #4ade80; border-color: rgba(34, 197, 94, 0.35); }
+    .btn-success:hover { background: rgba(34, 197, 94, 0.25); }
     .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
     .btn-secondary:hover { background: var(--border); }
     .btn-danger { background: var(--red-bg); color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); }
@@ -111,7 +115,7 @@
 
     #config-warning {
       display: none;
-      background: rgba(245, 158, 11, 0.14);
+      background: var(--amber-bg);
       border: 1px solid rgba(245, 158, 11, 0.4);
       color: #fcd34d;
       padding: 12px 16px;
@@ -136,6 +140,7 @@
     .stat-value { font-size: 28px; font-weight: 700; margin-top: 6px; }
     .stat-card.green .stat-value { color: var(--green); }
     .stat-card.red .stat-value { color: var(--red); }
+    .stat-card.amber .stat-value { color: var(--amber); }
 
     .toolbar {
       display: flex;
@@ -146,7 +151,7 @@
       margin-bottom: 14px;
     }
     .toolbar-left { display: flex; flex-wrap: wrap; gap: 10px; flex: 1; }
-    input[type="text"], input[type="date"], select, textarea {
+    input[type="text"], input[type="password"], input[type="date"], select, textarea {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
@@ -155,16 +160,17 @@
       font-size: 13px;
       font-family: inherit;
     }
-    #search-input { min-width: 240px; flex: 1; max-width: 380px; }
+    #search-input, #search-pending, #search-customers { min-width: 240px; flex: 1; max-width: 380px; }
 
     .table-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow-x: auto;
+      margin-bottom: 20px;
     }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
     th {
       font-size: 11px;
       text-transform: uppercase;
@@ -190,9 +196,10 @@
     }
     .badge-green { background: var(--green-bg); color: #4ade80; }
     .badge-red { background: var(--red-bg); color: #f87171; }
-    .badge-amber { background: rgba(245, 158, 11, 0.14); color: #fcd34d; }
+    .badge-amber { background: var(--amber-bg); color: #fcd34d; }
+    .badge-blue { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
 
-    .actions-cell { display: flex; gap: 6px; white-space: nowrap; }
+    .actions-cell { display: flex; flex-wrap: wrap; gap: 6px; white-space: nowrap; }
 
     .modal-backdrop {
       display: none;
@@ -211,7 +218,9 @@
       border-radius: 14px;
       padding: 24px;
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
     .modal h3 { margin-bottom: 16px; font-size: 17px; }
     .form-group { margin-bottom: 14px; }
@@ -224,6 +233,7 @@
 
     .tabs {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 20px;
       border-bottom: 1px solid var(--border);
@@ -237,6 +247,9 @@
       border-radius: 8px;
       font-size: 13px;
       font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
     .tab-btn:hover { color: var(--text); background: var(--surface); }
     .tab-btn.active {
@@ -244,6 +257,34 @@
       color: var(--accent);
       border-color: var(--border);
     }
+    .tab-count {
+      background: var(--amber-bg);
+      color: #fcd34d;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .panel-card h3 { font-size: 16px; margin-bottom: 14px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
     .url-cell {
       max-width: 300px;
       overflow: hidden;
@@ -252,6 +293,18 @@
     }
     .url-cell a { color: var(--accent); text-decoration: none; }
     .url-cell a:hover { text-decoration: underline; }
+    .gw-log {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      max-height: 160px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
   </style>
 </head>
 <body>
@@ -278,7 +331,7 @@
       <h1>🎤 YenKaraoke License Admin</h1>
       <div class="header-actions">
         <span class="admin-email" id="admin-email"></span>
-        <button class="btn-secondary" onclick="loadLicenses()">↻ Refresh</button>
+        <button class="btn-secondary" onclick="refreshAll()">↻ Refresh</button>
         <button class="btn-secondary" onclick="openVersionModal()">⬆️ App Version</button>
         <button class="btn-primary" onclick="openAddModal()">+ Tambah Device</button>
         <button class="btn-danger" onclick="signOut()">Logout</button>
@@ -290,60 +343,237 @@
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" id="btn-tab-licenses" onclick="switchTab('licenses')">📋 Licenses</button>
+      <button class="tab-btn active" id="btn-tab-licenses" onclick="switchTab('licenses')">📋 PC Terverifikasi</button>
+      <button class="tab-btn" id="btn-tab-pending" onclick="switchTab('pending')">
+        ⏳ Menunggu OTP (Pending) <span class="tab-count" id="pending-badge">0</span>
+      </button>
+      <button class="tab-btn" id="btn-tab-customers" onclick="switchTab('customers')">👥 Data Customer</button>
+      <button class="tab-btn" id="btn-tab-wagateway" onclick="switchTab('wagateway')">💬 WA Gateway & Template</button>
       <button class="tab-btn" id="btn-tab-updates" onclick="switchTab('updates')">⬆️ App Updates</button>
     </div>
 
+    <!-- TAB 1: PC TERVERIFIKASI -->
     <div id="tab-licenses">
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Total Devices</div>
-        <div class="stat-value" id="stat-total">0</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">PC Terverifikasi</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Subscribed / Aktif</div>
+          <div class="stat-value" id="stat-subscribed">0</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-label">Sub_expired</div>
+          <div class="stat-value" id="stat-expired">0</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-label">Menunggu OTP</div>
+          <div class="stat-value" id="stat-pending">0</div>
+        </div>
       </div>
-      <div class="stat-card green">
-        <div class="stat-label">Subscribed</div>
-        <div class="stat-value" id="stat-subscribed">0</div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="text" id="search-input" placeholder="Cari Device Name, Device ID, Kontak, atau Notes..." oninput="renderTable()" />
+          <select id="filter-status" onchange="renderTable()">
+            <option value="all">Semua Status</option>
+            <option value="subscribed">✅ Subscribed / Aktif</option>
+            <option value="expired">❌ Sub_expired</option>
+          </select>
+        </div>
       </div>
-      <div class="stat-card red">
-        <div class="stat-label">Sub_expired</div>
-        <div class="stat-value" id="stat-expired">0</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Device Name</th>
+              <th>Device ID</th>
+              <th>Customer</th>
+              <th>Version</th>
+              <th>Status</th>
+              <th>Session / IP</th>
+              <th>Sisa Hari / Jam</th>
+              <th>Expiry Date</th>
+              <th>Last Seen</th>
+              <th>Notes</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <tr><td colspan="11" class="empty-state">Memuat data...</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
-    <div class="toolbar">
-      <div class="toolbar-left">
-        <input type="text" id="search-input" placeholder="Cari Device Name, Device ID, atau Notes..." oninput="renderTable()" />
-        <select id="filter-status" onchange="renderTable()">
-          <option value="all">Semua Status</option>
-          <option value="subscribed">✅ Subscribed</option>
-          <option value="expired">❌ Sub_expired</option>
-        </select>
+    <!-- TAB 2: MENUNGGU OTP (PENDING) -->
+    <div id="tab-pending" style="display:none;">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="text" id="search-pending" placeholder="Cari Device, Kontak WA/Email, atau Status..." oninput="renderPendingTables()" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-secondary" onclick="loadPendingAndLicenses()">↻ Refresh Pending</button>
+        </div>
+      </div>
+
+      <div class="section-title">📩 Request OTP Masuk (Butuh Respon / Terkirim)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu Request</th>
+              <th>Kontak (WA / Email)</th>
+              <th>Device</th>
+              <th>Tipe Request</th>
+              <th>Kode OTP</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="otp-requests-body">
+            <tr><td colspan="7" class="empty-state">Memuat request OTP...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section-title">🖥️ PC Baru Membuka Aplikasi (Status: waiting_otp / pending_otp)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Device Name (Hostname)</th>
+              <th>Device ID</th>
+              <th>Kontak</th>
+              <th>Status</th>
+              <th>OTP Gratis</th>
+              <th>IP / Version</th>
+              <th>Last Seen</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="waiting-devices-body">
+            <tr><td colspan="8" class="empty-state">Tidak ada PC menunggu OTP.</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Device Name</th>
-            <th>Device ID</th>
-            <th>Version</th>
-            <th>Status</th>
-            <th>Session / IP</th>
-            <th>Sisa Hari</th>
-            <th>Expiry Date</th>
-            <th>Last Seen</th>
-            <th>Notes</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="table-body">
-          <tr><td colspan="10" class="empty-state">Memuat data...</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <!-- TAB 3: DATA CUSTOMER -->
+    <div id="tab-customers" style="display:none;">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="text" id="search-customers" placeholder="Cari Nomor WA, Email, Nama, atau Device ID..." oninput="renderCustomersTable()" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-secondary" onclick="loadCustomers()">↻ Refresh Customers</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kontak (WA / Email)</th>
+              <th>Nama / Catatan</th>
+              <th>Status OTP Gratis</th>
+              <th>PC Tertaut</th>
+              <th>Terakhir Aktif</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="customers-table-body">
+            <tr><td colspan="6" class="empty-state">Memuat data customer...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
+    <!-- TAB 4: WA GATEWAY & TEMPLATE -->
+    <div id="tab-wagateway" style="display:none;">
+      <div class="card-grid">
+        <div class="panel-card">
+          <h3>🔌 Konfigurasi WA Gateway (Fleksibel)</h3>
+          <div class="form-group">
+            <label>Preset Provider</label>
+            <select id="gw-preset" onchange="applyGatewayPreset()">
+              <option value="custom">Custom Webhook / REST API</option>
+              <option value="fonnte">Fonnte (api.fonnte.com/send)</option>
+              <option value="wablas">Wablas (send-message)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>API Endpoint URL</label>
+            <input type="text" id="gw-url" placeholder="https://api.fonnte.com/send atau URL Webhook Anda" />
+          </div>
+          <div class="form-group">
+            <label>API Token / Key</label>
+            <input type="password" id="gw-token" placeholder="Masukkan token API / Authorization..." />
+          </div>
+          <div class="form-group">
+            <label>Format Authorization Header</label>
+            <select id="gw-auth-type">
+              <option value="raw">Authorization: &lt;TOKEN&gt; (Fonnte / Wablas)</option>
+              <option value="bearer">Authorization: Bearer &lt;TOKEN&gt;</option>
+              <option value="x-api-key">x-api-key: &lt;TOKEN&gt;</option>
+            </select>
+          </div>
+          <div class="form-group" style="display:flex;gap:10px;">
+            <div style="flex:1;">
+              <label>Nama Field Nomor Tujuan</label>
+              <input type="text" id="gw-field-to" value="target" placeholder="target / phone / to" />
+            </div>
+            <div style="flex:1;">
+              <label>Nama Field Pesan</label>
+              <input type="text" id="gw-field-msg" value="message" placeholder="message / text" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);">
+              <input type="checkbox" id="gw-autosend" style="width:auto;" />
+              Aktifkan Auto-Kirim WA real-time saat halaman Admin terbuka
+            </label>
+            <div class="hint">Jika Admin terbuka, request OTP baru langsung otomatis dikirim via WA Gateway.</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="saveWaConfig()">💾 Simpan Konfigurasi Gateway</button>
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+          <div class="form-group">
+            <label>Test Kirim WA (Nomor tujuan, misal: 628123456789)</label>
+            <div class="expiry-row">
+              <input type="text" id="gw-test-phone" placeholder="628123456789" />
+              <button class="btn-secondary" onclick="testWaGateway()">🚀 Test Kirim</button>
+            </div>
+          </div>
+          <div class="gw-log" id="gw-log">Log WA Gateway siap.</div>
+        </div>
+
+        <div class="panel-card">
+          <h3>📝 Custom Template Pesan WA</h3>
+          <div class="form-group">
+            <label>Template OTP Gratis (Berlaku 6 Jam)</label>
+            <textarea id="tpl-free-otp" rows="4"></textarea>
+            <div class="hint">Placeholder: <code>{otp}</code>, <code>{device}</code>, <code>{contact}</code></div>
+          </div>
+          <div class="form-group">
+            <label>Template Info Berlangganan (Sudah Pernah OTP Gratis)</label>
+            <textarea id="tpl-paid-info" rows="5"></textarea>
+            <div class="hint">Placeholder: <code>{device}</code>, <code>{contact}</code> (Default: Rp.100.000/bulan &amp; karaokeindo.com)</div>
+          </div>
+          <div class="form-group">
+            <label>Template OTP Berbayar (Setelah Admin Approve)</label>
+            <textarea id="tpl-paid-otp" rows="4"></textarea>
+            <div class="hint">Placeholder: <code>{otp}</code>, <code>{device}</code>, <code>{contact}</code></div>
+          </div>
+          <button class="btn-primary" onclick="saveWaTemplates()">💾 Simpan Template Pesan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: APP UPDATES -->
     <div id="tab-updates" style="display:none;">
       <div class="toolbar">
         <div class="toolbar-left">
@@ -388,6 +618,9 @@
         <label>Status</label>
         <select id="edit-status">
           <option value="Subscribed">✅ Subscribed</option>
+          <option value="Trial">🆓 Trial (Free OTP)</option>
+          <option value="waiting_otp">⏳ waiting_otp</option>
+          <option value="pending_otp">📩 pending_otp</option>
           <option value="Sub_expired">❌ Sub_expired (Blokir YouTube)</option>
         </select>
       </div>
@@ -453,6 +686,37 @@
     </div>
   </div>
 
+  <!-- Edit Customer Modal -->
+  <div class="modal-backdrop" id="customer-modal">
+    <div class="modal">
+      <h3>👤 Edit Data Customer</h3>
+      <input type="hidden" id="cust-id" />
+      <div class="form-group">
+        <label>Kontak (WA / Email)</label>
+        <input type="text" id="cust-contact" readonly />
+      </div>
+      <div class="form-group">
+        <label>Nama Customer</label>
+        <input type="text" id="cust-name" placeholder="Nama pemilik / outlet" />
+      </div>
+      <div class="form-group">
+        <label>Status OTP Gratis</label>
+        <select id="cust-freeUsed">
+          <option value="true">Sudah Terima OTP Gratis</option>
+          <option value="false">Belum (Boleh Terima OTP Gratis)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Catatan</label>
+        <textarea id="cust-notes" rows="2"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('customer-modal')">Batal</button>
+        <button class="btn-primary" onclick="saveCustomerEdit()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- App Version Modal -->
   <div class="modal-backdrop" id="version-modal">
     <div class="modal">
@@ -492,7 +756,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut as fbSignOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, getDocs, getDoc, doc, setDoc, updateDoc, deleteDoc, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, getDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey:            "AIzaSyAnItTfTrTPNxTwvIaU0Vr4VLb0qvQmIJ8",
@@ -505,6 +769,12 @@
     const AUTHORIZED_ADMIN_EMAILS = ["yendry.mikael@gmail.com"];
     const AUTHORIZED_ADMIN_UIDS   = ["5il2nYEfgwb6rknh7UBEfjYllDH3"];
 
+    const DEFAULT_TEMPLATES = {
+      freeOtp: "Halo! Berikut kode OTP Gratis Anda untuk YenKaraoke ({device}): *{otp}*\nKode berlaku selama 6 jam. Silakan masukkan di aplikasi.",
+      paidInfo: "Halo {contact}, perangkat/kontak Anda ({device}) sudah pernah menggunakan OTP gratis.\nUntuk aktivasi berlangganan YenKaraoke, biaya langganan adalah *Rp.100.000/bulan*.\nInfo & pembayaran: https://karaokeindo.com\nAdmin akan segera memproses permintaan Anda.",
+      paidOtp: "Terima kasih! Pembayaran Anda telah diverifikasi.\nBerikut kode OTP Berlangganan 30 hari untuk {device}: *{otp}*\nSilakan masukkan di aplikasi."
+    };
+
     if (firebaseConfig.projectId.includes("YOUR_NEW_FIREBASE")) {
       document.getElementById("config-warning").style.display = "block";
     }
@@ -515,17 +785,25 @@
     const provider = new GoogleAuthProvider();
 
     let allDevices = [];
+    let allOtpRequests = [];
+    let allCustomers = [];
     let allUpdates = [];
+    let waGatewayConfig = { url: "", token: "", authType: "raw", fieldTo: "target", fieldMsg: "message", autoSend: false };
+    let waTemplates = { ...DEFAULT_TEMPLATES };
+    let unsubOtpListener = null;
 
     window.switchTab = (tab) => {
-      const isLic = (tab === "licenses");
-      document.getElementById("tab-licenses").style.display = isLic ? "block" : "none";
-      document.getElementById("tab-updates").style.display = isLic ? "none" : "block";
-      document.getElementById("btn-tab-licenses").classList.toggle("active", isLic);
-      document.getElementById("btn-tab-updates").classList.toggle("active", !isLic);
-      if (!isLic && allUpdates.length === 0) {
-        loadUpdates();
-      }
+      const tabs = ["licenses", "pending", "customers", "wagateway", "updates"];
+      tabs.forEach(t => {
+        document.getElementById(`tab-${t}`).style.display = (t === tab) ? "block" : "none";
+        document.getElementById(`btn-tab-${t}`).classList.toggle("active", t === tab);
+      });
+      if (tab === "updates" && allUpdates.length === 0) loadUpdates();
+      if (tab === "customers" && allCustomers.length === 0) loadCustomers();
+    };
+
+    window.refreshAll = async () => {
+      await Promise.all([loadLicenses(), loadOtpRequests(), loadCustomers(), loadUpdates()]);
     };
 
     function isAuthorizedAdmin(user) {
@@ -547,6 +825,7 @@
     };
 
     window.signOut = async () => {
+      if (unsubOtpListener) { unsubOtpListener(); unsubOtpListener = null; }
       await fbSignOut(auth);
     };
 
@@ -559,8 +838,9 @@
         loginEl.style.display = "none";
         appEl.style.display = "block";
         document.getElementById("admin-email").textContent = user.email || user.uid;
-        await loadLicenses();
-        await loadUpdates();
+        await loadWaSettings();
+        await refreshAll();
+        startOtpRealtimeListener();
       } else {
         if (user) {
           errEl.textContent = `Akses ditolak untuk ${user.email || user.uid}.`;
@@ -572,9 +852,23 @@
       }
     });
 
+    function isWaitingOrPendingDevice(u) {
+      const st = String(u.status || "").toLowerCase();
+      return st === "waiting_otp" || st === "pending_otp";
+    }
+
+    function isDeviceActive(u) {
+      const statusStr = String(u.status || "").toLowerCase();
+      if (statusStr === "sub_expired" || statusStr === "expired" || statusStr === "waiting_otp" || statusStr === "pending_otp") return false;
+      if (!u.subscribed) return false;
+      const exp = u.expiryDate?.toDate ? u.expiryDate.toDate() : null;
+      if (exp && exp.getTime() <= Date.now()) return false;
+      return true;
+    }
+
     window.loadLicenses = async () => {
       const tbody = document.getElementById("table-body");
-      tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Memuat data...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="11" class="empty-state">Memuat data...</td></tr>`;
       try {
         const snap = await getDocs(collection(db, "licenses"));
         allDevices = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -585,26 +879,46 @@
         });
         updateStats();
         renderTable();
+        renderPendingTables();
       } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Gagal memuat: ${escHtml(e.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" class="empty-state">Gagal memuat: ${escHtml(e.message)}</td></tr>`;
       }
     };
 
-    function isDeviceActive(u) {
-      const statusStr = String(u.status || "").toLowerCase();
-      if (statusStr === "sub_expired" || statusStr === "expired") return false;
-      if (!u.subscribed) return false;
-      const exp = u.expiryDate?.toDate ? u.expiryDate.toDate() : null;
-      if (exp && exp.getTime() <= Date.now()) return false;
-      return true;
-    }
+    window.loadOtpRequests = async () => {
+      try {
+        const snap = await getDocs(collection(db, "otp_requests"));
+        allOtpRequests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        allOtpRequests.sort((a, b) => {
+          const tA = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
+          const tB = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
+          return tB - tA;
+        });
+        updateStats();
+        renderPendingTables();
+      } catch (e) {
+        console.error(e);
+      }
+    };
+
+    window.loadPendingAndLicenses = async () => {
+      await Promise.all([loadLicenses(), loadOtpRequests()]);
+    };
 
     function updateStats() {
-      const total = allDevices.length;
-      const active = allDevices.filter(isDeviceActive).length;
+      const verified = allDevices.filter(u => !isWaitingOrPendingDevice(u));
+      const waitingDevices = allDevices.filter(isWaitingOrPendingDevice);
+      const pendingReqs = allOtpRequests.filter(r => ["pending_send", "pending_admin"].includes(String(r.status || "").toLowerCase()));
+
+      const total = verified.length;
+      const active = verified.filter(isDeviceActive).length;
+      const pendingTotal = waitingDevices.length + pendingReqs.length;
+
       document.getElementById("stat-total").textContent = total;
       document.getElementById("stat-subscribed").textContent = active;
       document.getElementById("stat-expired").textContent = total - active;
+      document.getElementById("stat-pending").textContent = pendingTotal;
+      document.getElementById("pending-badge").textContent = pendingTotal;
     }
 
     window.renderTable = () => {
@@ -612,7 +926,8 @@
       const filter = document.getElementById("filter-status").value;
       const tbody = document.getElementById("table-body");
 
-      const filtered = allDevices.filter(u => {
+      const verified = allDevices.filter(u => !isWaitingOrPendingDevice(u));
+      const filtered = verified.filter(u => {
         const active = isDeviceActive(u);
         if (filter === "subscribed" && !active) return false;
         if (filter === "expired" && active) return false;
@@ -620,12 +935,13 @@
         if (!q) return true;
         const name = String(u.alias || u.friendName || "").toLowerCase();
         const id = String(u.deviceId || u.id || "").toLowerCase();
+        const contact = String(u.contactWa || u.contactEmail || "").toLowerCase();
         const notes = String(u.notes || "").toLowerCase();
-        return name.includes(q) || id.includes(q) || notes.includes(q);
+        return name.includes(q) || id.includes(q) || contact.includes(q) || notes.includes(q);
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" class="empty-state">Tidak ada data device.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" class="empty-state">Tidak ada data PC terverifikasi.</td></tr>`;
         return;
       }
 
@@ -635,15 +951,25 @@
         const active = isDeviceActive(u);
         const expDate = u.expiryDate?.toDate ? u.expiryDate.toDate() : null;
         const lastSeen = u.lastSeen?.toDate ? u.lastSeen.toDate() : null;
+        const contact = u.contactWa || u.contactEmail || "-";
 
-        let daysLeft = "-";
+        let timeLeft = "-";
         if (expDate) {
-          const diffDays = Math.ceil((expDate.getTime() - Date.now()) / 86400000);
-          daysLeft = diffDays > 0 ? `${diffDays} hari` : "0 hari";
+          const diffMs = expDate.getTime() - Date.now();
+          if (diffMs <= 0) {
+            timeLeft = "0 hari";
+          } else if (diffMs < 86400000) {
+            const diffHours = Math.ceil(diffMs / 3600000);
+            timeLeft = `${diffHours} jam`;
+          } else {
+            const diffDays = Math.ceil(diffMs / 86400000);
+            timeLeft = `${diffDays} hari`;
+          }
         }
 
+        const isTrial = String(u.status || "").toLowerCase() === "trial";
         const badge = active
-          ? `<span class="badge badge-green">✅ Subscribed</span>`
+          ? (isTrial ? `<span class="badge badge-amber">🆓 Trial OTP</span>` : `<span class="badge badge-green">✅ Subscribed</span>`)
           : `<span class="badge badge-red">❌ Sub_expired</span>`;
 
         const isStaleSession = u.isRunning && lastSeen && ((Date.now() - lastSeen.getTime()) >= 12 * 60 * 60 * 1000);
@@ -654,7 +980,6 @@
             : `<span class="badge badge-green">🟢 Running</span>`;
         }
         const ipLine = u.lastIp ? `<div class="device-id" style="margin-top:3px;">${escHtml(u.lastIp)}</div>` : "";
-
         const verStr = u.appVersion ? `v${escHtml(u.appVersion)}` : "-";
 
         const subBtn = active
@@ -665,10 +990,11 @@
           <tr>
             <td><strong>${escHtml(devName)}</strong></td>
             <td><span class="device-id">${escHtml(devId)}</span></td>
+            <td>${escHtml(contact)}</td>
             <td><span class="device-id">${verStr}</span></td>
             <td>${badge}</td>
             <td>${sessionBadge}${ipLine}</td>
-            <td>${daysLeft}</td>
+            <td>${timeLeft}</td>
             <td>${expDate ? formatDateShort(expDate) : "-"}</td>
             <td>${lastSeen ? formatDateTimeShort(lastSeen) : "-"}</td>
             <td>${escHtml(u.notes || "")}</td>
@@ -682,6 +1008,424 @@
       }).join("");
     };
 
+    window.renderPendingTables = () => {
+      const q = (document.getElementById("search-pending").value || "").trim().toLowerCase();
+
+      // 1. OTP Requests
+      const reqBody = document.getElementById("otp-requests-body");
+      const filteredReqs = allOtpRequests.filter(r => {
+        if (!q) return true;
+        return String(r.contact || "").toLowerCase().includes(q)
+            || String(r.deviceId || "").toLowerCase().includes(q)
+            || String(r.alias || "").toLowerCase().includes(q)
+            || String(r.status || "").toLowerCase().includes(q);
+      });
+
+      if (filteredReqs.length === 0) {
+        reqBody.innerHTML = `<tr><td colspan="7" class="empty-state">Belum ada request OTP.</td></tr>`;
+      } else {
+        reqBody.innerHTML = filteredReqs.map(r => {
+          const reqId = r.requestId || r.id;
+          const created = r.createdAt?.toDate ? formatDateTimeShort(r.createdAt.toDate()) : "-";
+          const isPaid = r.requestType === "paid_subscription";
+          const typeBadge = isPaid
+            ? `<span class="badge badge-red">💰 Berbayar (100rb/bln)</span>`
+            : `<span class="badge badge-blue">🆓 OTP Gratis (6 Jam)</span>`;
+
+          const st = String(r.status || "");
+          let statusBadge = `<span class="badge badge-amber">${escHtml(st)}</span>`;
+          if (st === "sent" || st === "verified") statusBadge = `<span class="badge badge-green">${escHtml(st)}</span>`;
+          if (st === "pending_admin") statusBadge = `<span class="badge badge-red">⏳ Menunggu Admin</span>`;
+
+          const approveBtn = isPaid && st !== "verified"
+            ? `<button class="btn-success btn-sm" onclick="approvePaidOtp('${escAttr(reqId)}')">✅ Approve & Kirim OTP</button>`
+            : "";
+
+          const sendInfoBtn = isPaid
+            ? `<button class="btn-secondary btn-sm" onclick="sendPaidInfo('${escAttr(reqId)}')">💬 Kirim Info Harga</button>`
+            : `<button class="btn-secondary btn-sm" onclick="resendFreeOtp('${escAttr(reqId)}')">💬 Kirim Ulang OTP</button>`;
+
+          return `
+            <tr>
+              <td>${created}</td>
+              <td><strong>${escHtml(r.contact || "-")}</strong><div class="device-id">${escHtml(r.contactType || "")}</div></td>
+              <td><strong>${escHtml(r.alias || r.deviceId || "-")}</strong><div class="device-id">${escHtml(r.deviceId || "")}</div></td>
+              <td>${typeBadge}</td>
+              <td><span class="device-id">${escHtml(r.otpCode || "-")}</span></td>
+              <td>${statusBadge}</td>
+              <td class="actions-cell">
+                ${approveBtn}
+                ${sendInfoBtn}
+                <button class="btn-danger btn-sm" onclick="deleteOtpRequest('${escAttr(reqId)}')">Hapus</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // 2. Waiting Devices
+      const waitBody = document.getElementById("waiting-devices-body");
+      const waitingDevices = allDevices.filter(u => {
+        if (!isWaitingOrPendingDevice(u)) return false;
+        if (!q) return true;
+        return String(u.alias || "").toLowerCase().includes(q)
+            || String(u.deviceId || u.id || "").toLowerCase().includes(q)
+            || String(u.contactWa || u.contactEmail || "").toLowerCase().includes(q);
+      });
+
+      if (waitingDevices.length === 0) {
+        waitBody.innerHTML = `<tr><td colspan="8" class="empty-state">Tidak ada PC menunggu OTP.</td></tr>`;
+      } else {
+        waitBody.innerHTML = waitingDevices.map(u => {
+          const devId = u.deviceId || u.id;
+          const devName = u.alias || u.friendName || devId;
+          const contact = u.contactWa || u.contactEmail || "-";
+          const lastSeen = u.lastSeen?.toDate ? formatDateTimeShort(u.lastSeen.toDate()) : "-";
+          const freeBadge = u.freeOtpUsed
+            ? `<span class="badge badge-red">Sudah Terpakai</span>`
+            : `<span class="badge badge-green">Belum</span>`;
+
+          return `
+            <tr>
+              <td><strong>${escHtml(devName)}</strong></td>
+              <td><span class="device-id">${escHtml(devId)}</span></td>
+              <td>${escHtml(contact)}</td>
+              <td><span class="badge badge-amber">${escHtml(u.status || "waiting_otp")}</span></td>
+              <td>${freeBadge}</td>
+              <td><div class="device-id">${escHtml(u.lastIp || "-")}</div><div class="device-id">${u.appVersion ? "v" + escHtml(u.appVersion) : ""}</div></td>
+              <td>${lastSeen}</td>
+              <td class="actions-cell">
+                <button class="btn-primary btn-sm" onclick="toggleSubscription('${escAttr(devId)}', '${escAttr(devName)}', true)">+30 Hari</button>
+                <button class="btn-secondary btn-sm" onclick="openEditModal('${escAttr(devId)}')">Edit</button>
+                <button class="btn-danger btn-sm" onclick="deleteDevice('${escAttr(devId)}', '${escAttr(devName)}')">Hapus</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+    };
+
+    window.loadCustomers = async () => {
+      const tbody = document.getElementById("customers-table-body");
+      tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Memuat data customer...</td></tr>`;
+      try {
+        const snap = await getDocs(collection(db, "customers"));
+        allCustomers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        allCustomers.sort((a, b) => {
+          const tA = a.lastSeen?.toDate ? a.lastSeen.toDate().getTime() : 0;
+          const tB = b.lastSeen?.toDate ? b.lastSeen.toDate().getTime() : 0;
+          return tB - tA;
+        });
+        renderCustomersTable();
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Gagal memuat: ${escHtml(e.message)}</td></tr>`;
+      }
+    };
+
+    window.renderCustomersTable = () => {
+      const q = (document.getElementById("search-customers").value || "").trim().toLowerCase();
+      const tbody = document.getElementById("customers-table-body");
+
+      const filtered = allCustomers.filter(c => {
+        if (!q) return true;
+        const devs = c.devices ? JSON.stringify(c.devices).toLowerCase() : "";
+        return String(c.contact || "").toLowerCase().includes(q)
+            || String(c.name || "").toLowerCase().includes(q)
+            || String(c.notes || "").toLowerCase().includes(q)
+            || devs.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Belum ada data customer.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => {
+        const custId = c.customerId || c.id;
+        const lastSeen = c.lastSeen?.toDate ? formatDateTimeShort(c.lastSeen.toDate()) : "-";
+        const freeBadge = c.freeOtpUsed
+          ? `<span class="badge badge-amber">Sudah Terima OTP Gratis</span>`
+          : `<span class="badge badge-green">Belum</span>`;
+
+        const devMap = c.devices || {};
+        const devEntries = Object.entries(devMap);
+        const devHtml = devEntries.length > 0
+          ? devEntries.map(([id, alias]) => `<div><strong>${escHtml(alias)}</strong> <span class="device-id">(${escHtml(id)})</span></div>`).join("")
+          : (c.lastDeviceId ? `<span class="device-id">${escHtml(c.lastDeviceId)}</span>` : "-");
+
+        const waBtn = c.contactType === "wa"
+          ? `<button class="btn-secondary btn-sm" onclick="openWaDirect('${escAttr(c.contact)}', '')">💬 WA</button>`
+          : "";
+
+        return `
+          <tr>
+            <td><strong>${escHtml(c.contact || "-")}</strong><div class="device-id">${escHtml(c.contactType || "")}</div></td>
+            <td><strong>${escHtml(c.name || "-")}</strong><div class="device-id">${escHtml(c.notes || "")}</div></td>
+            <td>${freeBadge}</td>
+            <td>${devHtml}</td>
+            <td>${lastSeen}</td>
+            <td class="actions-cell">
+              ${waBtn}
+              <button class="btn-secondary btn-sm" onclick="openCustomerModal('${escAttr(custId)}')">Edit</button>
+              <button class="btn-danger btn-sm" onclick="deleteCustomer('${escAttr(custId)}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    };
+
+    window.openCustomerModal = (custId) => {
+      const c = allCustomers.find(x => (x.customerId || x.id) === custId);
+      if (!c) return;
+      document.getElementById("cust-id").value = custId;
+      document.getElementById("cust-contact").value = c.contact || "";
+      document.getElementById("cust-name").value = c.name || "";
+      document.getElementById("cust-freeUsed").value = c.freeOtpUsed ? "true" : "false";
+      document.getElementById("cust-notes").value = c.notes || "";
+      document.getElementById("customer-modal").classList.add("open");
+    };
+
+    window.saveCustomerEdit = async () => {
+      const custId = document.getElementById("cust-id").value;
+      await updateDoc(doc(db, "customers", custId), {
+        name: document.getElementById("cust-name").value.trim(),
+        freeOtpUsed: document.getElementById("cust-freeUsed").value === "true",
+        notes: document.getElementById("cust-notes").value.trim()
+      });
+      closeModal("customer-modal");
+      await loadCustomers();
+    };
+
+    window.deleteCustomer = async (custId) => {
+      if (!confirm(`Hapus data customer "${custId}"?`)) return;
+      await deleteDoc(doc(db, "customers", custId));
+      await loadCustomers();
+    };
+
+    // ========================
+    // WA GATEWAY & TEMPLATES
+    // ========================
+    async function loadWaSettings() {
+      try {
+        const gwSnap = await getDoc(doc(db, "app_config", "wa_gateway"));
+        if (gwSnap.exists()) {
+          waGatewayConfig = { ...waGatewayConfig, ...gwSnap.data() };
+        }
+        const tplSnap = await getDoc(doc(db, "app_config", "wa_templates"));
+        if (tplSnap.exists()) {
+          waTemplates = { ...DEFAULT_TEMPLATES, ...tplSnap.data() };
+        }
+      } catch (e) {
+        console.warn("Gagal load WA settings:", e);
+      }
+
+      document.getElementById("gw-url").value = waGatewayConfig.url || "";
+      document.getElementById("gw-token").value = waGatewayConfig.token || "";
+      document.getElementById("gw-auth-type").value = waGatewayConfig.authType || "raw";
+      document.getElementById("gw-field-to").value = waGatewayConfig.fieldTo || "target";
+      document.getElementById("gw-field-msg").value = waGatewayConfig.fieldMsg || "message";
+      document.getElementById("gw-autosend").checked = !!waGatewayConfig.autoSend;
+
+      document.getElementById("tpl-free-otp").value = waTemplates.freeOtp || DEFAULT_TEMPLATES.freeOtp;
+      document.getElementById("tpl-paid-info").value = waTemplates.paidInfo || DEFAULT_TEMPLATES.paidInfo;
+      document.getElementById("tpl-paid-otp").value = waTemplates.paidOtp || DEFAULT_TEMPLATES.paidOtp;
+    }
+
+    window.applyGatewayPreset = () => {
+      const p = document.getElementById("gw-preset").value;
+      if (p === "fonnte") {
+        document.getElementById("gw-url").value = "https://api.fonnte.com/send";
+        document.getElementById("gw-auth-type").value = "raw";
+        document.getElementById("gw-field-to").value = "target";
+        document.getElementById("gw-field-msg").value = "message";
+      } else if (p === "wablas") {
+        document.getElementById("gw-url").value = "https://pati.wablas.com/api/send-message";
+        document.getElementById("gw-auth-type").value = "raw";
+        document.getElementById("gw-field-to").value = "phone";
+        document.getElementById("gw-field-msg").value = "message";
+      }
+    };
+
+    window.saveWaConfig = async () => {
+      waGatewayConfig = {
+        url: document.getElementById("gw-url").value.trim(),
+        token: document.getElementById("gw-token").value.trim(),
+        authType: document.getElementById("gw-auth-type").value,
+        fieldTo: document.getElementById("gw-field-to").value.trim() || "target",
+        fieldMsg: document.getElementById("gw-field-msg").value.trim() || "message",
+        autoSend: document.getElementById("gw-autosend").checked,
+        updatedAt: Timestamp.now()
+      };
+      await setDoc(doc(db, "app_config", "wa_gateway"), waGatewayConfig, { merge: true });
+      appendGwLog("Konfigurasi WA Gateway disimpan.");
+      alert("Konfigurasi WA Gateway disimpan.");
+    };
+
+    window.saveWaTemplates = async () => {
+      waTemplates = {
+        freeOtp: document.getElementById("tpl-free-otp").value,
+        paidInfo: document.getElementById("tpl-paid-info").value,
+        paidOtp: document.getElementById("tpl-paid-otp").value,
+        updatedAt: Timestamp.now()
+      };
+      await setDoc(doc(db, "app_config", "wa_templates"), waTemplates, { merge: true });
+      alert("Template pesan WA berhasil disimpan.");
+    };
+
+    function appendGwLog(msg) {
+      const el = document.getElementById("gw-log");
+      const time = new Date().toLocaleTimeString("id-ID");
+      el.textContent = `[${time}] ${msg}\n` + el.textContent.slice(0, 1500);
+    }
+
+    function formatTemplate(tpl, vars) {
+      return String(tpl || "")
+        .replace(/\{otp\}/g, vars.otp || "")
+        .replace(/\{device\}/g, vars.device || "")
+        .replace(/\{contact\}/g, vars.contact || "");
+    }
+
+    async function dispatchWaMessage(contact, message, allowFallbackWaMe = true) {
+      const cfg = waGatewayConfig;
+      if (cfg.url) {
+        try {
+          const headers = { "Content-Type": "application/json" };
+          if (cfg.token) {
+            if (cfg.authType === "bearer") headers["Authorization"] = `Bearer ${cfg.token}`;
+            else if (cfg.authType === "x-api-key") headers["x-api-key"] = cfg.token;
+            else headers["Authorization"] = cfg.token;
+          }
+          const payload = {};
+          payload[cfg.fieldTo || "target"] = contact;
+          payload[cfg.fieldMsg || "message"] = message;
+
+          const res = await fetch(cfg.url, {
+            method: "POST",
+            headers,
+            body: JSON.stringify(payload)
+          });
+          const text = await res.text();
+          appendGwLog(`POST ${contact} -> HTTP ${res.status}: ${text.slice(0, 180)}`);
+          if (res.ok) return true;
+        } catch (err) {
+          appendGwLog(`Error kirim ke ${contact}: ${err.message}`);
+        }
+      }
+      if (allowFallbackWaMe) {
+        openWaDirect(contact, message);
+      }
+      return false;
+    }
+
+    window.openWaDirect = (phone, text) => {
+      const clean = String(phone || "").replace(/\D/g, "");
+      const url = `https://wa.me/${clean}${text ? "?text=" + encodeURIComponent(text) : ""}`;
+      window.open(url, "_blank", "noopener");
+    };
+
+    window.testWaGateway = async () => {
+      const phone = document.getElementById("gw-test-phone").value.trim();
+      if (!phone) { alert("Masukkan nomor WA tujuan test."); return; }
+      const ok = await dispatchWaMessage(phone, "Test pesan dari YenKaraoke Admin WA Gateway.", false);
+      alert(ok ? "Test WA berhasil dikirim!" : "Gagal mengirim via Gateway. Cek log di bawah.");
+    };
+
+    function startOtpRealtimeListener() {
+      if (unsubOtpListener) unsubOtpListener();
+      unsubOtpListener = onSnapshot(collection(db, "otp_requests"), async (snap) => {
+        allOtpRequests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        allOtpRequests.sort((a, b) => {
+          const tA = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
+          const tB = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
+          return tB - tA;
+        });
+        updateStats();
+        renderPendingTables();
+
+        if (!waGatewayConfig.autoSend || !waGatewayConfig.url) return;
+
+        for (const d of snap.docs) {
+          const r = d.data();
+          if (r.contactType !== "wa") continue;
+          if (r.requestType === "free_6h" && r.status === "pending_send" && r.otpCode) {
+            const msg = formatTemplate(waTemplates.freeOtp, { otp: r.otpCode, device: r.alias || r.deviceId, contact: r.contact });
+            const sent = await dispatchWaMessage(r.contact, msg, false);
+            if (sent) {
+              await updateDoc(doc(db, "otp_requests", d.id), { status: "sent", sentAt: Timestamp.now() });
+            }
+          } else if (r.requestType === "paid_subscription" && r.status === "pending_admin" && !r.subInfoSent) {
+            const msg = formatTemplate(waTemplates.paidInfo, { device: r.alias || r.deviceId, contact: r.contact });
+            const sent = await dispatchWaMessage(r.contact, msg, false);
+            if (sent) {
+              await updateDoc(doc(db, "otp_requests", d.id), { subInfoSent: true, infoSentAt: Timestamp.now() });
+            }
+          }
+        }
+      });
+    }
+
+    window.approvePaidOtp = async (reqId) => {
+      const r = allOtpRequests.find(x => (x.requestId || x.id) === reqId);
+      if (!r) return;
+      const otpCode = String(Math.floor(100000 + Math.random() * 900000));
+      const exp = new Date();
+      exp.setDate(exp.getDate() + 1); // OTP valid 24 jam untuk diinput
+
+      await updateDoc(doc(db, "licenses", r.deviceId), {
+        otpCode,
+        otpRequestType: "paid_subscription",
+        otpExpiresAt: Timestamp.fromDate(exp),
+        status: "pending_otp",
+        notes: `OTP Berbayar dikirim ke ${r.contact}`
+      });
+      await updateDoc(doc(db, "otp_requests", reqId), {
+        otpCode,
+        status: "sent",
+        approvedAt: Timestamp.now()
+      });
+
+      const msg = formatTemplate(waTemplates.paidOtp, { otp: otpCode, device: r.alias || r.deviceId, contact: r.contact });
+      if (r.contactType === "wa") {
+        await dispatchWaMessage(r.contact, msg, true);
+      } else {
+        alert(`OTP Berbayar (${otpCode}) dibuat untuk email ${r.contact}. Silakan kirim ke email customer.`);
+      }
+      await loadPendingAndLicenses();
+    };
+
+    window.sendPaidInfo = async (reqId) => {
+      const r = allOtpRequests.find(x => (x.requestId || x.id) === reqId);
+      if (!r) return;
+      const msg = formatTemplate(waTemplates.paidInfo, { device: r.alias || r.deviceId, contact: r.contact });
+      if (r.contactType === "wa") {
+        await dispatchWaMessage(r.contact, msg, true);
+        await updateDoc(doc(db, "otp_requests", reqId), { subInfoSent: true });
+      } else {
+        alert(`Pesan untuk ${r.contact}:\n\n${msg}`);
+      }
+    };
+
+    window.resendFreeOtp = async (reqId) => {
+      const r = allOtpRequests.find(x => (x.requestId || x.id) === reqId);
+      if (!r) return;
+      const msg = formatTemplate(waTemplates.freeOtp, { otp: r.otpCode || "", device: r.alias || r.deviceId, contact: r.contact });
+      if (r.contactType === "wa") {
+        await dispatchWaMessage(r.contact, msg, true);
+        await updateDoc(doc(db, "otp_requests", reqId), { status: "sent" });
+      } else {
+        alert(`OTP Gratis (${r.otpCode}) untuk ${r.contact}:\n\n${msg}`);
+      }
+    };
+
+    window.deleteOtpRequest = async (reqId) => {
+      if (!confirm("Hapus request OTP ini?")) return;
+      await deleteDoc(doc(db, "otp_requests", reqId));
+      await loadOtpRequests();
+    };
+
+    // ========================
+    // EXISTING DEVICE ACTIONS
+    // ========================
     window.toggleSubscription = async (devId, devName, setActive) => {
       if (setActive) {
         if (!confirm(`Aktifkan "${devName}" selama 30 hari ke depan?`)) return;
@@ -708,7 +1452,7 @@
 
       document.getElementById("edit-deviceId").value = devId;
       document.getElementById("edit-deviceName").value = u.alias || u.friendName || "";
-      document.getElementById("edit-status").value = isDeviceActive(u) ? "Subscribed" : "Sub_expired";
+      document.getElementById("edit-status").value = u.status || (isDeviceActive(u) ? "Subscribed" : "Sub_expired");
       document.getElementById("edit-isRunning").value = u.isRunning ? "true" : "false";
 
       const expDate = u.expiryDate?.toDate ? u.expiryDate.toDate() : null;
@@ -725,7 +1469,7 @@
       const expStr = document.getElementById("edit-expiryDate").value;
       const notes = document.getElementById("edit-notes").value.trim();
 
-      const subscribed = (status === "Subscribed");
+      const subscribed = (status === "Subscribed" || status === "Trial");
       const expiryDate = expStr ? Timestamp.fromDate(new Date(expStr + "T23:59:59")) : null;
 
       await updateDoc(doc(db, "licenses", devId), {
