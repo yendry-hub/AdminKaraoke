@@ -768,6 +768,14 @@
         <label>Direct Download URL (.exe atau .zip)</label>
         <input type="text" id="ver-url" placeholder="https://github.com/.../releases/download/v8.0.2/YenKaraoke.zip" />
       </div>
+      <div class="form-group">
+        <label>Mirror Download URL (opsional, fallback selain Google Drive)</label>
+        <input type="text" id="ver-mirror-url" placeholder="https://cdn.example.com/YenKaraoke.zip" />
+      </div>
+      <div class="form-group">
+        <label>SHA-256 Checksum (opsional tapi sangat disarankan, 64 char hex)</label>
+        <input type="text" id="ver-sha256" placeholder="contoh: e3b0c44298fc1c149afbf4c8996fb924..." />
+      </div>
       <div class="modal-footer">
         <button class="btn-secondary" onclick="closeModal('version-modal')">Batal</button>
         <button class="btn-primary" onclick="saveVersion()">Simpan</button>
@@ -1288,6 +1296,11 @@
       return "http://localhost:3001";
     }
 
+    function getLocalGatewayHeaders() {
+      const token = (document.getElementById("gw-token")?.value || waGatewayConfig.token || "").trim();
+      return token ? { "x-api-key": token } : {};
+    }
+
     window.refreshLocalGatewayStatus = async () => {
       const badge = document.getElementById("gw-status-badge");
       const phoneEl = document.getElementById("gw-phone-info");
@@ -1296,7 +1309,14 @@
       const base = getLocalGatewayBaseUrl();
 
       try {
-        const res = await fetch(`${base}/status`);
+        const res = await fetch(`${base}/status`, { headers: getLocalGatewayHeaders() });
+        if (res.status === 401) {
+          badge.className = "badge badge-amber";
+          badge.textContent = "🔒 Gateway butuh API Key (isi di API Token / Key)";
+          phoneEl.textContent = "";
+          qrWrap.style.display = "none";
+          return;
+        }
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
 
@@ -1329,7 +1349,10 @@
       if (!confirm("Logout sesi WhatsApp saat ini dan buat QR baru?")) return;
       const base = getLocalGatewayBaseUrl();
       try {
-        const res = await fetch(`${base}/logout`, { method: "POST" });
+        const res = await fetch(`${base}/logout`, {
+          method: "POST",
+          headers: getLocalGatewayHeaders()
+        });
         const data = await res.json();
         appendGwLog(data.message || "Logout sesi WA.");
         setTimeout(refreshLocalGatewayStatus, 1500);
@@ -1454,11 +1477,11 @@
               if (od.id === d.id) return false;
               const o = od.data();
               if (o.requestType !== "free_6h" || (o.status !== "sent" && o.status !== "verified")) return false;
-              return (r.deviceId && o.deviceId === r.deviceId)
-                  || (r.customerId && o.customerId === r.customerId)
-                  || (isPublicPc && /^public/i.test(o.alias || "") && r.customerId && o.customerId === r.customerId);
+              if (r.deviceId && o.deviceId === r.deviceId) return true;
+              if (isPublicPc && r.customerId && o.customerId === r.customerId && (/^public/i.test(o.alias || "") || /^public/i.test(o.deviceId || ""))) return true;
+              return false;
             });
-            if (isPublicPc && alreadyGotFree) {
+            if (alreadyGotFree) {
               await rejectFreeQuota(d.id, true);
               continue;
             }
@@ -1719,10 +1742,14 @@
         document.getElementById("ver-latest").value = data.latestVersion || "";
         document.getElementById("ver-min").value = data.minVersion || "";
         document.getElementById("ver-url").value = data.downloadUrl || "";
+        document.getElementById("ver-mirror-url").value = data.mirrorUrl || "";
+        document.getElementById("ver-sha256").value = data.sha256 || "";
       } catch (e) {
         document.getElementById("ver-latest").value = "";
         document.getElementById("ver-min").value = "";
         document.getElementById("ver-url").value = "";
+        document.getElementById("ver-mirror-url").value = "";
+        document.getElementById("ver-sha256").value = "";
       }
     };
 
@@ -1731,6 +1758,13 @@
       const latestVersion = document.getElementById("ver-latest").value.trim();
       const minVersion = document.getElementById("ver-min").value.trim();
       let downloadUrl = document.getElementById("ver-url").value.trim();
+      const mirrorUrl = document.getElementById("ver-mirror-url").value.trim();
+      const sha256 = document.getElementById("ver-sha256").value.trim().toLowerCase();
+
+      if (sha256 && !/^[a-f0-9]{64}$/.test(sha256)) {
+        alert("Format SHA-256 harus 64 karakter hex (0-9, a-f), atau kosongkan.");
+        return;
+      }
 
       if (downloadUrl.startsWith("https://github.com/") && downloadUrl.includes("/blob/")) {
         downloadUrl = downloadUrl
@@ -1742,6 +1776,8 @@
         latestVersion,
         minVersion,
         downloadUrl,
+        mirrorUrl,
+        sha256,
         updatedAt: Timestamp.now()
       }, { merge: true });
 
