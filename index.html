@@ -499,6 +499,7 @@
           <div class="form-group">
             <label>Preset Provider</label>
             <select id="gw-preset" onchange="applyGatewayPreset()">
+              <option value="local">Local WA Gateway (localhost:3001)</option>
               <option value="custom">Custom Webhook / REST API</option>
               <option value="fonnte">Fonnte (api.fonnte.com/send)</option>
               <option value="wablas">Wablas (send-message)</option>
@@ -552,6 +553,22 @@
         </div>
 
         <div class="panel-card">
+          <h3>📱 Status &amp; Scan QR WhatsApp (Local Gateway)</h3>
+          <p class="hint" style="margin-bottom:12px;">
+            Jalankan <code>wa-gateway/start_gateway.bat</code> lalu scan QR Code di bawah ini dengan WhatsApp Anda.
+          </p>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+            <span id="gw-status-badge" class="badge badge-amber">⏳ Mengecek...</span>
+            <span id="gw-phone-info" class="device-id"></span>
+          </div>
+          <div id="gw-qr-wrap" style="display:none;text-align:center;background:#fff;padding:12px;border-radius:10px;width:fit-content;margin-bottom:14px;">
+            <img id="gw-qr-img" src="" alt="QR WhatsApp" style="width:220px;height:220px;display:block;" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
+            <button class="btn-secondary btn-sm" onclick="refreshLocalGatewayStatus()">🔄 Cek Status / QR</button>
+            <button class="btn-danger btn-sm" onclick="logoutLocalGateway()">🚪 Logout Sesi WA</button>
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
           <h3>📝 Custom Template Pesan WA</h3>
           <div class="form-group">
             <label>Template OTP Gratis (Berlaku 6 Jam)</label>
@@ -800,6 +817,7 @@
       });
       if (tab === "updates" && allUpdates.length === 0) loadUpdates();
       if (tab === "customers" && allCustomers.length === 0) loadCustomers();
+      if (tab === "wagateway") refreshLocalGatewayStatus();
     };
 
     window.refreshAll = async () => {
@@ -1233,7 +1251,13 @@
 
     window.applyGatewayPreset = () => {
       const p = document.getElementById("gw-preset").value;
-      if (p === "fonnte") {
+      if (p === "local") {
+        document.getElementById("gw-url").value = "http://localhost:3001/send";
+        document.getElementById("gw-token").value = "";
+        document.getElementById("gw-auth-type").value = "raw";
+        document.getElementById("gw-field-to").value = "target";
+        document.getElementById("gw-field-msg").value = "message";
+      } else if (p === "fonnte") {
         document.getElementById("gw-url").value = "https://api.fonnte.com/send";
         document.getElementById("gw-auth-type").value = "raw";
         document.getElementById("gw-field-to").value = "target";
@@ -1245,6 +1269,73 @@
         document.getElementById("gw-field-msg").value = "message";
       }
     };
+
+    function getLocalGatewayBaseUrl() {
+      const u = (document.getElementById("gw-url").value || "").trim();
+      if (u.includes("localhost") || u.includes("127.0.0.1")) {
+        try {
+          return new URL(u).origin;
+        } catch (_) {}
+      }
+      return "http://localhost:3001";
+    }
+
+    window.refreshLocalGatewayStatus = async () => {
+      const badge = document.getElementById("gw-status-badge");
+      const phoneEl = document.getElementById("gw-phone-info");
+      const qrWrap = document.getElementById("gw-qr-wrap");
+      const qrImg = document.getElementById("gw-qr-img");
+      const base = getLocalGatewayBaseUrl();
+
+      try {
+        const res = await fetch(`${base}/status`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        if (data.status === "connected") {
+          badge.className = "badge badge-green";
+          badge.textContent = "🟢 WhatsApp Terhubung";
+          phoneEl.textContent = data.phone ? `Nomor: ${data.phone}` : "";
+          qrWrap.style.display = "none";
+        } else if (data.status === "qr" && data.qrDataUrl) {
+          badge.className = "badge badge-amber";
+          badge.textContent = "📷 Scan QR Code di bawah";
+          phoneEl.textContent = "";
+          qrImg.src = data.qrDataUrl;
+          qrWrap.style.display = "block";
+        } else {
+          badge.className = "badge badge-amber";
+          badge.textContent = `⏳ Status: ${data.status}`;
+          phoneEl.textContent = "";
+          qrWrap.style.display = "none";
+        }
+      } catch (e) {
+        badge.className = "badge badge-red";
+        badge.textContent = "⚪ Gateway Offline (jalankan start_gateway.bat)";
+        phoneEl.textContent = "";
+        qrWrap.style.display = "none";
+      }
+    };
+
+    window.logoutLocalGateway = async () => {
+      if (!confirm("Logout sesi WhatsApp saat ini dan buat QR baru?")) return;
+      const base = getLocalGatewayBaseUrl();
+      try {
+        const res = await fetch(`${base}/logout`, { method: "POST" });
+        const data = await res.json();
+        appendGwLog(data.message || "Logout sesi WA.");
+        setTimeout(refreshLocalGatewayStatus, 1500);
+      } catch (e) {
+        alert("Gagal menghubungi Local WA Gateway: " + e.message);
+      }
+    };
+
+    setInterval(() => {
+      const tab = document.getElementById("tab-wagateway");
+      if (tab && tab.style.display !== "none") {
+        refreshLocalGatewayStatus();
+      }
+    }, 4000);
 
     window.saveWaConfig = async () => {
       waGatewayConfig = {
