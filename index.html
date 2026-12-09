@@ -585,6 +585,11 @@
             <textarea id="tpl-paid-otp" rows="4"></textarea>
             <div class="hint">Placeholder: <code>{otp}</code>, <code>{device}</code>, <code>{contact}</code></div>
           </div>
+          <div class="form-group">
+            <label>Template Penolakan OTP Gratis 2x (PC PUBLIC* / Kuota 1x)</label>
+            <textarea id="tpl-free-quota" rows="4"></textarea>
+            <div class="hint">Placeholder: <code>{device}</code>, <code>{contact}</code></div>
+          </div>
           <button class="btn-primary" onclick="saveWaTemplates()">💾 Simpan Template Pesan</button>
         </div>
       </div>
@@ -789,7 +794,8 @@
     const DEFAULT_TEMPLATES = {
       freeOtp: "Halo! Berikut kode OTP Gratis Anda untuk YenKaraoke ({device}): *{otp}*\nKode berlaku selama 6 jam. Silakan masukkan di aplikasi.",
       paidInfo: "Halo {contact}, perangkat/kontak Anda ({device}) sudah pernah menggunakan OTP gratis.\nUntuk aktivasi berlangganan YenKaraoke, biaya langganan adalah *Rp.100.000/bulan*.\nInfo & pembayaran: https://karaokeindo.com\nAdmin akan segera memproses permintaan Anda.",
-      paidOtp: "Terima kasih! Pembayaran Anda telah diverifikasi.\nBerikut kode OTP Berlangganan 30 hari untuk {device}: *{otp}*\nSilakan masukkan di aplikasi."
+      paidOtp: "Terima kasih! Pembayaran Anda telah diverifikasi.\nBerikut kode OTP Berlangganan 30 hari untuk {device}: *{otp}*\nSilakan masukkan di aplikasi.",
+      freeQuotaExceeded: "Maaf kuota gratis anda hanya 1x. Untuk berlangganan YenKaraoke (Rp.100.000/bulan), silakan kunjungi https://karaokeindo.com atau hubungi Admin."
     };
 
     if (firebaseConfig.projectId.includes("YOUR_NEW_FIREBASE")) {
@@ -1061,7 +1067,8 @@
 
           const sendInfoBtn = isPaid
             ? `<button class="btn-secondary btn-sm" onclick="sendPaidInfo('${escAttr(reqId)}')">💬 Kirim Info Harga</button>`
-            : `<button class="btn-secondary btn-sm" onclick="resendFreeOtp('${escAttr(reqId)}')">💬 Kirim Ulang OTP</button>`;
+            : `<button class="btn-secondary btn-sm" onclick="resendFreeOtp('${escAttr(reqId)}')">💬 Kirim Ulang OTP</button>
+               <button class="btn-danger btn-sm" onclick="rejectFreeQuota('${escAttr(reqId)}')">🚫 Tolak (Kuota 1x)</button>`;
 
           return `
             <tr>
@@ -1247,6 +1254,7 @@
       document.getElementById("tpl-free-otp").value = waTemplates.freeOtp || DEFAULT_TEMPLATES.freeOtp;
       document.getElementById("tpl-paid-info").value = waTemplates.paidInfo || DEFAULT_TEMPLATES.paidInfo;
       document.getElementById("tpl-paid-otp").value = waTemplates.paidOtp || DEFAULT_TEMPLATES.paidOtp;
+      document.getElementById("tpl-free-quota").value = waTemplates.freeQuotaExceeded || DEFAULT_TEMPLATES.freeQuotaExceeded;
     }
 
     window.applyGatewayPreset = () => {
@@ -1357,6 +1365,7 @@
         freeOtp: document.getElementById("tpl-free-otp").value,
         paidInfo: document.getElementById("tpl-paid-info").value,
         paidOtp: document.getElementById("tpl-paid-otp").value,
+        freeQuotaExceeded: document.getElementById("tpl-free-quota").value,
         updatedAt: Timestamp.now()
       };
       await setDoc(doc(db, "app_config", "wa_templates"), waTemplates, { merge: true });
@@ -1439,7 +1448,21 @@
           const r = d.data();
           if (r.contactType !== "wa") continue;
           if (r.requestType === "free_6h" && r.status === "pending_send" && r.otpCode) {
-            const msg = formatTemplate(waTemplates.freeOtp, { otp: r.otpCode, device: r.alias || r.deviceId, contact: r.contact });
+            const devName = r.alias || r.deviceId || "";
+            const isPublicPc = /^public/i.test(devName) || /^public/i.test(r.deviceId || "");
+            const alreadyGotFree = snap.docs.some(od => {
+              if (od.id === d.id) return false;
+              const o = od.data();
+              if (o.requestType !== "free_6h" || (o.status !== "sent" && o.status !== "verified")) return false;
+              return (r.deviceId && o.deviceId === r.deviceId)
+                  || (r.customerId && o.customerId === r.customerId)
+                  || (isPublicPc && /^public/i.test(o.alias || "") && r.customerId && o.customerId === r.customerId);
+            });
+            if (isPublicPc && alreadyGotFree) {
+              await rejectFreeQuota(d.id, true);
+              continue;
+            }
+            const msg = formatTemplate(waTemplates.freeOtp, { otp: r.otpCode, device: devName, contact: r.contact });
             const sent = await dispatchWaMessage(r.contact, msg, false);
             if (sent) {
               await updateDoc(doc(db, "otp_requests", d.id), { status: "sent", sentAt: Timestamp.now() });
@@ -1454,6 +1477,31 @@
         }
       });
     }
+
+    window.rejectFreeQuota = async (reqId, silent = false) => {
+      const r = allOtpRequests.find(x => (x.requestId || x.id) === reqId);
+      if (!r) return;
+      if (!silent && !confirm(`Tolak OTP gratis 2x untuk ${r.contact} (${r.alias || r.deviceId}) dan kirim pesan kuota 1x?`)) return;
+
+      await updateDoc(doc(db, "licenses", r.deviceId), {
+        otpCode: "",
+        subscribed: false,
+        status: "pending_otp",
+        notes: "Ditolak: Kuota OTP gratis PUBLIC* hanya 1x"
+      });
+      await updateDoc(doc(db, "otp_requests", reqId), {
+        status: "rejected",
+        rejectedAt: Timestamp.now()
+      });
+
+      const msg = formatTemplate(waTemplates.freeQuotaExceeded, { device: r.alias || r.deviceId, contact: r.contact });
+      if (r.contactType === "wa") {
+        await dispatchWaMessage(r.contact, msg, !silent);
+      } else if (!silent) {
+        alert(`Ditolak. Pesan untuk ${r.contact}:\n\n${msg}`);
+      }
+      if (!silent) await loadPendingAndLicenses();
+    };
 
     window.approvePaidOtp = async (reqId) => {
       const r = allOtpRequests.find(x => (x.requestId || x.id) === reqId);
